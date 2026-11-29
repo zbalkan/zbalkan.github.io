@@ -456,10 +456,31 @@ table, th, td, blockquote, hr {
   border-color: var(--site-link);
 }
 
-/* Keep sequential navigation usable when the numbered row cannot fit. */
+/* Compact numbered navigation retains all page links on narrow screens. */
 @include breakpoint(max-width $medium) {
-  .pagination ul li:not(:first-child):not(:last-child):not(:has(a.current)) {
-    display: none;
+  .pagination ul {
+    gap: 0.1em;
+  }
+  .pagination ul li a,
+  .pagination ul li:first-child a,
+  .pagination ul li:last-child a {
+    min-width: 24px;
+    padding-inline: 0.1em;
+  }
+  .pagination ul li:first-child a,
+  .pagination ul li:last-child a {
+    font-size: 0;
+    padding-inline: 0;
+  }
+  .pagination ul li:first-child a::after,
+  .pagination ul li:last-child a::after {
+    font-size: 1rem;
+  }
+  .pagination ul li:first-child a::after {
+    content: "‹" / "";
+  }
+  .pagination ul li:last-child a::after {
+    content: "›" / "";
   }
 }
 
