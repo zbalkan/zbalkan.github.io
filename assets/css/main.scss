@@ -417,7 +417,7 @@ table, th, td, blockquote, hr {
 }
 .pagination ul li {
   flex: 1 1 auto;
-  min-width: 0;
+  min-width: max-content;
   float: none;
   margin: 0;
 }
@@ -428,7 +428,7 @@ table, th, td, blockquote, hr {
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-width: 0;
+  min-width: 44px;
   min-height: 44px;
   margin: 0;
   padding: 0.4em 0.2em;
@@ -454,6 +454,13 @@ table, th, td, blockquote, hr {
   color: var(--site-bg);
   background: var(--site-link);
   border-color: var(--site-link);
+}
+
+/* Keep sequential navigation usable when the numbered row cannot fit. */
+@include breakpoint(max-width $medium) {
+  .pagination ul li:not(:first-child):not(:last-child):not(:has(a.current)) {
+    display: none;
+  }
 }
 
 /* Article Previous/Next controls use the same palette as numbered pages. */
