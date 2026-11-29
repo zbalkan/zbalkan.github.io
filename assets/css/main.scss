@@ -414,6 +414,8 @@ table, th, td, blockquote, hr {
   display: flex;
   flex-wrap: nowrap;
   gap: 0.2em;
+  overflow-x: auto;
+  padding: 4px;
 }
 .pagination ul li {
   flex: 1 1 auto;
@@ -456,10 +458,34 @@ table, th, td, blockquote, hr {
   border-color: var(--site-link);
 }
 
-/* Keep sequential navigation usable when the numbered row cannot fit. */
+/* Compact numbered navigation retains all actionable page links. */
 @include breakpoint(max-width $medium) {
-  .pagination ul li:not(:first-child):not(:last-child):not(:has(a.current)) {
+  .pagination ul {
+    gap: 0.1em;
+  }
+  .pagination ul li:not(:first-child):not(:last-child):has(a.disabled:not(.current)) {
     display: none;
+  }
+  .pagination ul li a,
+  .pagination ul li:first-child a,
+  .pagination ul li:last-child a {
+    min-width: 24px;
+    padding-inline: 0.1em;
+  }
+  .pagination ul li:first-child a,
+  .pagination ul li:last-child a {
+    font-size: 0;
+    padding-inline: 0;
+  }
+  .pagination ul li:first-child a::after,
+  .pagination ul li:last-child a::after {
+    font-size: 1rem;
+  }
+  .pagination ul li:first-child a::after {
+    content: "‹" / "";
+  }
+  .pagination ul li:last-child a::after {
+    content: "›" / "";
   }
 }
 
