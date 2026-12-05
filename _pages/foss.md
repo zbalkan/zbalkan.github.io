@@ -10,21 +10,21 @@ This page summarizes merged pull requests I have contributed to third-party open
 
 | Repository | Stars ★ | Merged PRs | Latest merged PR |
 |---|---:|---:|---|
-| [`getredash/redash`](https://github.com/getredash/redash) | **28917** | 1 | [#7548](https://github.com/getredash/redash/pull/7548) merged 2025-10-01 |
-| [`BCUninstaller/Bulk-Crap-Uninstaller`](https://github.com/BCUninstaller/Bulk-Crap-Uninstaller) | **22995** | 6 | [#1003](https://github.com/BCUninstaller/Bulk-Crap-Uninstaller/pull/1003) merged 2026-09-07 |
-| [`wazuh/wazuh`](https://github.com/wazuh/wazuh) | **18074** | 1 | [#26289](https://github.com/wazuh/wazuh/pull/26289) merged 2024-12-12 |
-| [`CISOfy/lynis`](https://github.com/CISOfy/lynis) | **16870** | 2 | [#1317](https://github.com/CISOfy/lynis/pull/1317) merged 2024-05-14 |
-| [`crowdsecurity/crowdsec`](https://github.com/crowdsecurity/crowdsec) | **15913** | 1 | [#2671](https://github.com/crowdsecurity/crowdsec/pull/2671) merged 2023-12-20 |
-| [`TechnitiumSoftware/DnsServer`](https://github.com/TechnitiumSoftware/DnsServer) | **10518** | 6 | [#2190](https://github.com/TechnitiumSoftware/DnsServer/pull/2190) merged 2026-10-24 |
+| [`getredash/redash`](https://github.com/getredash/redash) | **28913** | 1 | [#7548](https://github.com/getredash/redash/pull/7548) merged 2025-10-01 |
+| [`BCUninstaller/Bulk-Crap-Uninstaller`](https://github.com/BCUninstaller/Bulk-Crap-Uninstaller) | **23016** | 6 | [#1003](https://github.com/BCUninstaller/Bulk-Crap-Uninstaller/pull/1003) merged 2026-09-07 |
+| [`wazuh/wazuh`](https://github.com/wazuh/wazuh) | **18095** | 1 | [#26289](https://github.com/wazuh/wazuh/pull/26289) merged 2024-12-12 |
+| [`CISOfy/lynis`](https://github.com/CISOfy/lynis) | **16875** | 2 | [#1317](https://github.com/CISOfy/lynis/pull/1317) merged 2024-05-14 |
+| [`crowdsecurity/crowdsec`](https://github.com/crowdsecurity/crowdsec) | **15930** | 1 | [#2671](https://github.com/crowdsecurity/crowdsec/pull/2671) merged 2023-12-20 |
+| [`TechnitiumSoftware/DnsServer`](https://github.com/TechnitiumSoftware/DnsServer) | **10526** | 6 | [#2190](https://github.com/TechnitiumSoftware/DnsServer/pull/2190) merged 2026-10-24 |
 | [`litedb-org/LiteDB`](https://github.com/litedb-org/LiteDB) | **9499** | 1 | [#2771](https://github.com/litedb-org/LiteDB/pull/2771) merged 2026-09-13 |
-| [`janikvonrotz/awesome-powershell`](https://github.com/janikvonrotz/awesome-powershell) *(archived)* | **5425** | 1 | [#70](https://github.com/janikvonrotz/awesome-powershell/pull/70) merged 2019-02-18 |
-| [`dotnet/docs`](https://github.com/dotnet/docs) | **4787** | 1 | [#27453](https://github.com/dotnet/docs/pull/27453) merged 2021-12-09 |
+| [`janikvonrotz/awesome-powershell`](https://github.com/janikvonrotz/awesome-powershell) *(archived)* | **5427** | 1 | [#70](https://github.com/janikvonrotz/awesome-powershell/pull/70) merged 2019-02-18 |
+| [`dotnet/docs`](https://github.com/dotnet/docs) | **4789** | 1 | [#27453](https://github.com/dotnet/docs/pull/27453) merged 2021-12-09 |
 | [`dotnet/command-line-api`](https://github.com/dotnet/command-line-api) | **3681** | 1 | [#2566](https://github.com/dotnet/command-line-api/pull/2566) merged 2025-06-19 |
 | [`olafhartong/sysmon-modular`](https://github.com/olafhartong/sysmon-modular) | **3207** | 1 | [#174](https://github.com/olafhartong/sysmon-modular/pull/174) merged 2023-06-21 |
 | [`themepark-dev/theme.park`](https://github.com/themepark-dev/theme.park) | **3116** | 1 | [#389](https://github.com/themepark-dev/theme.park/pull/389) merged 2022-06-27 |
 | [`duffn/dumb-password-rules`](https://github.com/duffn/dumb-password-rules) | **3020** | 1 | [#530](https://github.com/duffn/dumb-password-rules/pull/530) merged 2023-10-29 |
-| [`pirxthepilot/wtfis`](https://github.com/pirxthepilot/wtfis) | **1845** | 2 | [#70](https://github.com/pirxthepilot/wtfis/pull/70) merged 2024-03-09 |
-| [`MicrosoftDocs/win32`](https://github.com/MicrosoftDocs/win32) | **1384** | 4 | [#1862](https://github.com/MicrosoftDocs/win32/pull/1862) merged 2024-06-10 |
+| [`pirxthepilot/wtfis`](https://github.com/pirxthepilot/wtfis) | **1846** | 2 | [#70](https://github.com/pirxthepilot/wtfis/pull/70) merged 2024-03-09 |
+| [`MicrosoftDocs/win32`](https://github.com/MicrosoftDocs/win32) | **1385** | 4 | [#1862](https://github.com/MicrosoftDocs/win32/pull/1862) merged 2024-06-10 |
 | [`VSadov/NonBlocking`](https://github.com/VSadov/NonBlocking) | **551** | 4 | [#28](https://github.com/VSadov/NonBlocking/pull/28) merged 2026-12-02 |
 | [`HavenDV/H.Pipes`](https://github.com/HavenDV/H.Pipes) | **367** | 3 | [#12](https://github.com/HavenDV/H.Pipes/pull/12) merged 2022-03-07 |
 | [`wazuh/wazuh-documentation`](https://github.com/wazuh/wazuh-documentation) | **283** | 1 | [#5499](https://github.com/wazuh/wazuh-documentation/pull/5499) merged 2022-11-04 |
@@ -38,7 +38,7 @@ This page summarizes merged pull requests I have contributed to third-party open
 | [`schorschii/LAPS4LINUX`](https://github.com/schorschii/LAPS4LINUX) | **101** | 2 | [#66](https://github.com/schorschii/LAPS4LINUX/pull/66) merged 2026-11-02 |
 | [`erdtman/simplecloud.info`](https://github.com/erdtman/simplecloud.info) | **58** | 1 | [#32](https://github.com/erdtman/simplecloud.info/pull/32) merged 2019-08-29 |
 | [`crowdsecurity/crowdsec-docs`](https://github.com/crowdsecurity/crowdsec-docs) | **53** | 1 | [#297](https://github.com/crowdsecurity/crowdsec-docs/pull/297) merged 2022-11-16 |
-| [`wazuh/integrations`](https://github.com/wazuh/integrations) | **30** | 1 | [#114](https://github.com/wazuh/integrations/pull/114) merged 2026-09-10 |
+| [`wazuh/integrations`](https://github.com/wazuh/integrations) | **29** | 1 | [#114](https://github.com/wazuh/integrations/pull/114) merged 2026-09-10 |
 | [`kunai-project/gene-rs`](https://github.com/kunai-project/gene-rs) | **6** | 2 | [#30](https://github.com/kunai-project/gene-rs/pull/30) merged 2026-10-09 |
 | **Total shown** |  | **61** | **30 repositories shown / 31 total repositories, 62 total merged PRs found** |
 
