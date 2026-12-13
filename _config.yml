@@ -95,6 +95,7 @@ author:
   avatar : "/assets/images/avatar.webp"
   bio    : "I write about practical cybersecurity, IT operations, and compliance."
   location : "Tallinn, Estonia"
+  fediverse: "@the_f@infosec.exchange"
   links:
     - label: "LinkedIn"
       icon: "fab fa-fw fa-linkedin"
