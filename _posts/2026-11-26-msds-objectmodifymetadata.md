@@ -33,8 +33,8 @@ The base schema defines `msDS-ObjectModifyMetaData` as a constructed attribute. 
 The DC computes the value on each read and returns one entry per attribute, in the form `attribute: identity`. The identity is either the SID of a security principal or the GUID of a DC's NTDS Settings object, its directory service agent (DSA):
 
 ```text
-objectCategory: S-1-5-21-4048220915-1289918894-3527683120-500
-lastLogonTimestamp: {2940B700-0B0E-4464-8E6E-0B0D64B44142}
+objectCategory: S-1-5-21-87723817-3182358479-2544823439-500
+lastLogonTimestamp: {43E16E1C-65D3-4392-9EBD-401EDF900151}
 ```
 
 A few lines of PowerShell turn those values into an answer you can read:
