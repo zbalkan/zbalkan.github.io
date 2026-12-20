@@ -14,7 +14,7 @@ gallerySchema:
     image_path: /assets/images/omm-schema.png
 ---
 
-*These are experimental observations from a single-DC lab on Windows Server Insider Preview build 29683 (schema version 93). The attribute is undocumented and planned for Windows Server 2028, so its behaviour may change before release.*
+*These are experimental observations from a single-DC lab on Windows Server 2028 Insider Preview builds 29683 and 29706 (schema version 93). The attribute is undocumented and planned for Windows Server 2028, so its behaviour may change before release.*
 
 Active Directory has never been able to tell you, from the object itself, who disabled an account or changed a service principal name. That answer lived in event 5136, and only if the audit policy and SACLs were in place and the events were still retained when you went looking. In Windows Server Insider Preview the object carries part of that answer itself, because a new constructed attribute, `msDS-ObjectModifyMetaData`, records who last modified each of its attributes. How complete that record is depends on the write path, on the DC you ask and on whether the attribute is linked.
 
