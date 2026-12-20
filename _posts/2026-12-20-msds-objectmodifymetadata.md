@@ -14,7 +14,8 @@ gallerySchema:
     image_path: /assets/images/omm-schema.png
 ---
 
-*These are experimental observations from a single-DC lab on Windows Server 2028 Insider Preview builds 29683 and 29706 (schema version 93). The attribute is undocumented and planned for Windows Server 2028, so its behaviour may change before release.*
+These are experimental observations from a single-DC lab on Windows Server 2028 Insider Preview builds 29683 and 29706 (schema version 93). The attribute is undocumented and planned for Windows Server 2028, so its behaviour may change before release.
+{: .notice--info}
 
 When a critical account is disabled, a service principal name is altered, or an unexpected permission appears in Active Directory, every administrator reaches for replication metadata first. It tells you the exact second the attribute changed, the version number, and the domain controller that accepted the write -everything except the one thing you actually need to know: who made the change. That answer lived in event Security/5136, and only if the audit policy (`DS Access`/`Audit Directory Service Changes`) and SACLs were already in place and the events were still retained when you went looking. In Windows Server Insider Preview, the object finally carries part of that answer itself, because a new constructed attribute, `msDS-ObjectModifyMetaData`, records who last modified each of its attributes. How complete that record is depends on the write path, on the DC you ask and on whether the attribute is linked.
 
