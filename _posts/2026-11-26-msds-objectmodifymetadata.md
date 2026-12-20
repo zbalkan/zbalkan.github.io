@@ -28,7 +28,7 @@ I am grateful to Linda, to Wayne and to the Active Directory team for picking th
 
 The base schema defines `msDS-ObjectModifyMetaData` as a constructed attribute. Its `adminDescription` states the design: "A construct attribute that return the metadata that contains the SID or DSA GUID to trace of the last modification of each attributes on the object in readable format."
 
-{% include gallery id="gallerySchema" caption="The schema definition in ADSIEdit: constructed and part of the base schema (`systemFlags` 20, that is 0x4 plus 0x10), single-valued, Unicode string syntax, with the administrative description quoted above." %}
+{% include gallery id="gallerySchema" caption="The schema definition in ADSIEdit: constructed and part of the base schema (`systemFlags` 20, that is 0x4 plus 0x10, OID=1.2.840.113556.1.4.2380, attributeSyntax=2.5.5.12, and oMSyntax=64, which means it is a string), single-valued, Unicode string syntax, with the administrative description quoted above." %}
 
 The DC computes the value on each read and returns one entry per attribute, in the form `attribute: identity`. The identity is either the SID of a security principal or the GUID of a DC's NTDS Settings object, its directory service agent (DSA):
 
