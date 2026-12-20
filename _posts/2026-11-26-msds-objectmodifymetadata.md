@@ -10,8 +10,8 @@ galleryReply:
   - url: /assets/images/omm-tech-community-reply.png
     image_path: /assets/images/omm-tech-community-reply.png
 gallerySchema:
-  - url: /assets/images/omm-adexplorer-schema.png
-    image_path: /assets/images/omm-adexplorer-schema.png
+  - url: /assets/images/omm-schema.png
+    image_path: /assets/images/omm-schema.png
 ---
 
 *These are experimental observations from a single-DC lab on Windows Server Insider Preview build 29683 (schema version 93). The attribute is undocumented and planned for Windows Server 2028, so its behaviour may change before release.*
@@ -28,7 +28,7 @@ I am grateful to Linda, to Wayne and to the Active Directory team for picking th
 
 The base schema defines `msDS-ObjectModifyMetaData` as a constructed attribute. Its `adminDescription` states the design: "A construct attribute that return the metadata that contains the SID or DSA GUID to trace of the last modification of each attributes on the object in readable format."
 
-{% include gallery id="gallerySchema" caption="The schema definition in ADExplorer: constructed and part of the base schema (`systemFlags` 20, that is 0x4 plus 0x10), single-valued, Unicode string syntax, with the administrative description quoted above." %}
+{% include gallery id="gallerySchema" caption="The schema definition in ADSIEdit: constructed and part of the base schema (`systemFlags` 20, that is 0x4 plus 0x10), single-valued, Unicode string syntax, with the administrative description quoted above." %}
 
 The DC computes the value on each read and returns one entry per attribute, in the form `attribute: identity`. The identity is either the SID of a security principal or the GUID of a DC's NTDS Settings object, its directory service agent (DSA):
 
