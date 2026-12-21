@@ -21,7 +21,7 @@ The application-specific permission settings do not grant Local Activation permi
  to the user DOMAIN\USERNAME SID (S-1-5-21-...-1001) from address LocalHost (Using LRPC) running in the application container ... SID (S-1-15-2-...-1797614741). This security permission can be modified using the Component Services administrative tool.
 ```
 
-If you follow the message literally, it tells you to open Component Services (dcomcnfg), find the component, and grant the permission. Then you search for Event ID 10016, land on Microsoft's [KB4022522](https://learn.microsoft.com/en-us/troubleshoot/windows-client/application-management/event-10016-logged-when-accessing-dcom), and read the exact opposite: these events are logged "by design" when Windows components try one activation path first and fall back to another. Microsoft explicitly advises against taking ownership from TrustedInstaller or changing the ACLs.
+If you follow the message literally, it tells you to open Component Services ([dcomcnfg](https://learn.microsoft.com/en-us/windows/win32/com/enabling-com-security-using-dcomcnfg)), find the component, and grant the permission. Then you search for Event ID 10016, land on Microsoft's [KB4022522](https://learn.microsoft.com/en-us/troubleshoot/windows-client/application-management/event-10016-logged-when-accessing-dcom), and read the exact opposite: these events are logged "by design" when Windows components try one activation path first and fall back to another. Microsoft explicitly advises against taking ownership from TrustedInstaller or changing the ACLs.
 
 So what happens in practice? Because nobody wants to spend their afternoon cross-referencing GUIDs in regedit and dcomcnfg, most teams just suppress Event ID 10016 globally in their SIEM or Event Viewer and move on.
 
@@ -30,7 +30,7 @@ So what happens in practice? Because nobody wants to spend their afternoon cross
 Cutting noise is necessary, but muting an entire Event ID without checking what is actually firing means you also hide real problems that share the same ID:
 
 - **Failed DCOM lateral movement ([MITRE T1021.003](https://attack.mitre.org/techniques/T1021/003/))"** If someone tries to abuse remote DCOM objects (MMC20.Application, ShellWindows, ShellBrowserWindow, Excel.Application, WScript.Shell, BDEUILauncher, etc.) and gets denied, Windows logs Event ID 10016 with the remote IP.
-- **Per-user COM hijacking ([MITRE T1546.015](https://attack.mitre.org/techniques/T1546/015/)):** A CLSID registered under HKU\<SID>_Classes\CLSID shadowing a machine registration can trigger 10016 when permissions don't line up.
+- **Per-user COM hijacking ([MITRE T1546.015](https://attack.mitre.org/techniques/T1546/015/)):** A CLSID registered under `HKU\<SID>_Classes\CLSID` shadowing a machine registration can trigger 10016 when permissions don't line up.
 - **Unquoted server paths:** Legacy COM servers registered under LocalServer32 with unquoted spaces.
 - **Broken third-party apps and leftover callers:** Sometimes a third-party service is actually failing because its service account lacks Local Activation permissions. Other times, an uninstalled application left behind a scheduled task that keeps calling a dead CLSID.
 
@@ -81,7 +81,7 @@ Get-Dcom10016Report -Days 30 |
     Format-List DisplayName, Classification, Severity, Rationale, Remediation
 ```
 
-(If you are running this on an RDS or multi-user box, add -CollapseUsers so ordinary user accounts get merged into a single case per component.)
+If you are running this on an RDS or multi-user box, add -CollapseUsers so ordinary user accounts get merged into a single case per component.
 
 ## Why Not Just Use Microsoft's XML Filter from KB4022522?
 
@@ -97,14 +97,14 @@ In KB4022522, Microsoft gives you a static XML query to paste into Event Viewer:
 
 There are a few problems with using that snippet as-is:
 
-1. **Event Viewer's XPath limit (~32 predicates):** Windows Event Log XPath 1.0 has a hard limit of roughly 32 boolean predicates. Writing Data[@Name='param4'] and Data='{GUID}' uses 6 predicates per rule. Once you add more than 5 components, Event Viewer throws "The specified query is invalid". Writing Data[@Name='param4']='{GUID}' binds the name and value in one step and cuts predicate usage in half (3 per case).
+1. **Event Viewer's XPath limit (~32 predicates):** Windows Event Log [XPath 1.0](https://learn.microsoft.com/en-us/windows/win32/wes/consuming-events#xpath-10-limitations) has a hard limit of roughly 32 boolean predicates. Writing `Data[@Name='param4']` and `Data='{GUID}'` uses 6 predicates per rule. Once you add more than 5 components, Event Viewer throws "The specified query is invalid". Writing `Data[@Name='param4']='{GUID}'` binds the name and value in one step and cuts predicate usage in half (3 per case).
 2. **Loose matching:** `Data[@Name='param4']` and `Data='{GUID}'` only checks that param4 exists and some `<Data>` node equals `{GUID}`.
-3. **Outdated list:** It only covers 4 hardcoded GUIDs and completely misses WinRT classes (param5='Unavailable') and domain/local user SIDs.
-4. **Missing param8 checks:** One of the clauses in KB4022522 leaves out param8 (the caller SID), which suppresses that CLSID for everyone instead of just the expected account.
+3. **Outdated list:** It only covers 4 hardcoded GUIDs and completely misses WinRT classes (`param5='Unavailable'`) and domain/local user SIDs.
+4. **Missing param8 checks:** One of the clauses in KB4022522 leaves out `param8` (the caller SID), which suppresses that CLSID for everyone instead of just the expected account.
 
 ## Creating a "Filtered DCOM 10016 Events" Custom View
 
-Instead of writing the XML by hand, you can pipe the verified Suppress cases straight into New-Dcom10016Filter:
+Instead of writing the XML by hand, you can pipe the verified Suppress cases straight into `New-Dcom10016Filter`:
 
 ```powershell
 Get-Dcom10016Report |
@@ -115,7 +115,7 @@ Get-Dcom10016Report |
 
 {% include gallery id="galleryFilter" caption="Event Viewer screenshot of the XPath query" %}
 
-Then open Event Viewer (eventvwr.msc), right-click *Custom Views -> Create Custom View...*, switch to the XML tab, check Edit query manually, and paste:
+Then open Event Viewer (eventvwr.msc), right-click *Custom Views -> Create Custom View...*, switch to the XML tab, check *Edit query manually*, and paste:
 
 ```xml
 <QueryList>
