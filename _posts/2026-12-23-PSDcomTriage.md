@@ -6,7 +6,7 @@ tags:
   - DCOM
   - Event Log
   - Windpws
-galleryXFilter:
+galleryFilter:
   - url: /assets/images/dcom-eventviewer.png
     image_path: /assets/images/dcom-eventviewer.png
 ---
@@ -112,6 +112,8 @@ Get-Dcom10016Report |
     New-Dcom10016Filter |
     Set-Clipboard
 ```
+
+{% include gallery id="galleryFilter" caption="Event Viewer screenshot of the XPath query" %}
 
 Then open Event Viewer (eventvwr.msc), right-click *Custom Views -> Create Custom View...*, switch to the XML tab, check Edit query manually, and paste:
 
