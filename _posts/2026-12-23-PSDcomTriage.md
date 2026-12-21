@@ -5,7 +5,7 @@ tags:
   - Log Analysis
   - DCOM
   - Event Log
-  - Windpws
+  - Windows
 galleryFilter:
   - url: /assets/images/dcom-eventviewer.png
     image_path: /assets/images/dcom-eventviewer.png
@@ -29,7 +29,7 @@ So what happens in practice? Because nobody wants to spend their afternoon cross
 
 Cutting noise is necessary, but muting an entire Event ID without checking what is actually firing means you also hide real problems that share the same ID:
 
-- **Failed DCOM lateral movement ([MITRE T1021.003](https://attack.mitre.org/techniques/T1021/003/))"** If someone tries to abuse remote DCOM objects (MMC20.Application, ShellWindows, ShellBrowserWindow, Excel.Application, WScript.Shell, BDEUILauncher, etc.) and gets denied, Windows logs Event ID 10016 with the remote IP.
+- **Failed DCOM lateral movement ([MITRE T1021.003](https://attack.mitre.org/techniques/T1021/003/))"** If someone tries to abuse remote DCOM objects (`MMC20.Application`, `ShellWindows`, `ShellBrowserWindow`, `Excel.Application`, `WScript.Shell`, `BDEUILauncher`, etc.) and gets denied, Windows logs Event ID 10016 with the remote IP.
 - **Per-user COM hijacking ([MITRE T1546.015](https://attack.mitre.org/techniques/T1546/015/)):** A CLSID registered under `HKU\<SID>_Classes\CLSID` shadowing a machine registration can trigger 10016 when permissions don't line up.
 - **Unquoted server paths:** Legacy COM servers registered under LocalServer32 with unquoted spaces.
 - **Broken third-party apps and leftover callers:** Sometimes a third-party service is actually failing because its service account lacks Local Activation permissions. Other times, an uninstalled application left behind a scheduled task that keeps calling a dead CLSID.
@@ -150,7 +150,15 @@ Then open Event Viewer (eventvwr.msc), right-click *Custom Views -> Create Custo
 </QueryList>
 ```
 
-Save it as Filtered DCOM 10016 Events. Now the known OS noise is gone, and the view only shows new or non-Windows 10016 events that are worth your time.
+Save it as Filtered DCOM 10016 Events. You can see that I added a new section to the return of the PowerShell query:
+
+```xml
+    <Select Path="System">
+      *[System[Provider[@Name='Microsoft-Windows-DistributedCOM'] and (EventID=10016)]]
+    </Select>
+```
+
+This allows collection of Microsoft-Windows-DistributedCOM/10006 events while suppressing the known noisy events. This is a blocklist approach to be on the safe side. If you have proper detection hypothesises or an ongoing troubleshooting, you may consider allowlist approach for a cleaner result. Now the known OS noise is gone, and the view only shows new or Microsoft-Windows-DistributedCOM/10016 events that are worth your time.
 
 GitHub: https://github.com/zbalkan/PSDcomTriage
 PowerShell Gallery: https://www.powershellgallery.com/packages/PSDcomTriage
