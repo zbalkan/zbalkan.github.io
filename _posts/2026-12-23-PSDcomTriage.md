@@ -117,23 +117,29 @@ Then open Event Viewer (`eventvwr.msc`), right-click *Custom Views -> Create Cus
       *[System[Provider[@Name='Microsoft-Windows-DistributedCOM'] and (EventID=10016)]]
       and
       *[EventData[
-        (Data[@Name='param4']='{8BC3F05E-D86B-11D0-A075-00C04FB68820}' and Data[@Name='param5']='{8BC3F05E-D86B-11D0-A075-00C04FB68820}' and Data[@Name='param8']='S-1-5-21-0000000000-00000000-0000000000-1001')
-        or
-        (Data[@Name='param4']='{2593F8B9-4EAF-457C-B68A-50F6B8EA6B54}' and Data[@Name='param5']='{15C20B67-12E7-4BB6-92BB-7AFF07997402}' and Data[@Name='param8']='S-1-5-21-0000000000-00000000-0000000000-1001')
-        or
-        (Data[@Name='param4']='{6B3B8D23-FA8D-40B9-8DBD-B950333E2C52}' and Data[@Name='param5']='{4839DDB7-58C2-48F5-8283-E1D1807D0D7D}' and Data[@Name='param8']='S-1-5-19')
-        or
-        (Data[@Name='param4']='{9EA82395-E31B-41CA-8DF7-EC1CEE7194DF}' and Data[@Name='param5']='{2ED83BAA-B2FD-43B1-99BF-E6149C622692}' and Data[@Name='param8']='S-1-5-20')
-        or
-        (Data[@Name='param4']='{C2F03A33-21F5-47FA-B4BB-156362A2F239}' and Data[@Name='param5']='{316CDED5-E4AE-4B15-9113-7055D84DCC97}' and Data[@Name='param8']='S-1-5-19')
-        or
-        (Data[@Name='param4']='Windows.SecurityCenter.WscDataProtection' and Data[@Name='param5']='Unavailable' and Data[@Name='param8']='S-1-5-18')
-        or
-        (Data[@Name='param4']='Windows.SecurityCenter.WscBrokerManager' and Data[@Name='param5']='Unavailable' and Data[@Name='param8']='S-1-5-18')
-        or
-        (Data[@Name='param4']='Windows.SecurityCenter.SecurityAppBroker' and Data[@Name='param5']='Unavailable' and Data[@Name='param8']='S-1-5-18')
-        or
-        (Data[@Name='param4']='Windows.SecurityCenter.WscCloudBackupProvider' and Data[@Name='param5']='Unavailable' and Data[@Name='param8']='S-1-5-21-0000000000-00000000-0000000000-1001')
+        (Data[@Name='param2']='Local')
+        and
+        (
+          (Data[@Name='param11']='Unavailable' and (
+            (Data[@Name='param4']='{8BC3F05E-D86B-11D0-A075-00C04FB68820}' and Data[@Name='param5']='{8BC3F05E-D86B-11D0-A075-00C04FB68820}' and Data[@Name='param8']='S-1-5-21-0000000000-00000000-0000000000-1001')
+            or
+            (Data[@Name='param4']='{2593F8B9-4EAF-457C-B68A-50F6B8EA6B54}' and Data[@Name='param5']='{15C20B67-12E7-4BB6-92BB-7AFF07997402}' and Data[@Name='param8']='S-1-5-21-0000000000-00000000-0000000000-1001')
+            or
+            (Data[@Name='param4']='{6B3B8D23-FA8D-40B9-8DBD-B950333E2C52}' and Data[@Name='param5']='{4839DDB7-58C2-48F5-8283-E1D1807D0D7D}' and Data[@Name='param8']='S-1-5-19')
+            or
+            (Data[@Name='param4']='{9EA82395-E31B-41CA-8DF7-EC1CEE7194DF}' and Data[@Name='param5']='{2ED83BAA-B2FD-43B1-99BF-E6149C622692}' and Data[@Name='param8']='S-1-5-20')
+            or
+            (Data[@Name='param4']='{C2F03A33-21F5-47FA-B4BB-156362A2F239}' and Data[@Name='param5']='{316CDED5-E4AE-4B15-9113-7055D84DCC97}' and Data[@Name='param8']='S-1-5-19')
+            or
+            (Data[@Name='param4']='Windows.SecurityCenter.WscDataProtection' and Data[@Name='param5']='Unavailable' and Data[@Name='param8']='S-1-5-18')
+            or
+            (Data[@Name='param4']='Windows.SecurityCenter.WscBrokerManager' and Data[@Name='param5']='Unavailable' and Data[@Name='param8']='S-1-5-18')
+            or
+            (Data[@Name='param4']='Windows.SecurityCenter.SecurityAppBroker' and Data[@Name='param5']='Unavailable' and Data[@Name='param8']='S-1-5-18')
+            or
+            (Data[@Name='param4']='Windows.SecurityCenter.WscCloudBackupProvider' and Data[@Name='param5']='Unavailable' and Data[@Name='param8']='S-1-5-21-0000000000-00000000-0000000000-1001')
+          ))
+        )
       ]]
     </Suppress>
   </Query>
@@ -142,6 +148,6 @@ Then open Event Viewer (`eventvwr.msc`), right-click *Custom Views -> Create Cus
 
 {% include gallery id="galleryFilter" caption="The custom view's XML tab in Event Viewer, with *Edit query manually* checked and the generated query pasted" %}
 
-Save it as Filtered DCOM 10016 Events. The `Select` block collects every 10016 event and the `Suppress` block hides the cases you verified as noise, so the view displays only the 10016 events that still need attention. That blocklist errs on the side of visibility, because new or non-Windows cases stay in view until you verify them. If you are troubleshooting one component, an allowlist that selects only its cases gives a cleaner view, at the cost of hiding anything you did not anticipate. Each clause matches only the CLSID, APPID and caller SID, so an event with the same values but a different permission type or a remote source is hidden too.
+Save it as Filtered DCOM 10016 Events. The `Select` block collects every 10016 event and the `Suppress` block hides the cases you verified as noise, so the view displays only the 10016 events that still need attention. That blocklist errs on the side of visibility, because new or non-Windows cases stay in view until you verify them. If you are troubleshooting one component, an allowlist that selects only its cases gives a cleaner view, at the cost of hiding anything you did not anticipate. The query also matches the local permission wording and each case's AppContainer SID, so a remote request or another container with the same CLSID, APPID and SID stays in view.
 
 Run `Get-Dcom10016Report` on the next host where 10016 warnings get in the way of troubleshooting, and keep the filter it produces once you have checked its verdicts. The [source code](https://github.com/zbalkan/PSDcomTriage) and the [PowerShell Gallery package](https://www.powershellgallery.com/packages/PSDcomTriage) are both public, so you can review the classification logic before relying on its `Suppress` verdicts.
