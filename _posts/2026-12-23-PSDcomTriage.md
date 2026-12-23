@@ -1,14 +1,14 @@
 ---
 title: "Tuning Out DCOM Event ID 10016 Noise Without Going Blind"
 tags:
-  - SIEM
+  - Troubleshooting
   - Log Analysis
   - DCOM
   - Event Log
   - Windows
 header:
   image: /assets/images/dcom-eventviewer-sample.png
-  caption: "I coulddn't find a sample on my own, so I found something online and redacted it. Oops."
+  caption: "I couldn't find a sample on my own, so I found something online and redacted it. Oops."
 galleryFilter:
   - url: /assets/images/dcom-eventviewer-filter.png
     image_path: /assets/images/dcom-eventviewer-filter.png
@@ -24,20 +24,20 @@ The application-specific permission settings do not grant Local Activation permi
  to the user DOMAIN\USERNAME SID (S-1-5-21-...-1001) from address LocalHost (Using LRPC) running in the application container ... SID (S-1-15-2-...-1797614741). This security permission can be modified using the Component Services administrative tool.
 ```
 
-If you follow the message literally, it tells you to open Component Services ([dcomcnfg](https://learn.microsoft.com/en-us/windows/win32/com/enabling-com-security-using-dcomcnfg)), find the component, and grant the permission. Then you search for Event ID 10016, land on Microsoft's [KB4022522](https://learn.microsoft.com/en-us/troubleshoot/windows-client/application-management/event-10016-logged-when-accessing-dcom), and read the exact opposite: these events are logged "by design" when Windows components try one activation path first and fall back to another. Microsoft explicitly advises against taking ownership from TrustedInstaller or changing the ACLs.
+If you follow the message literally, it tells you to open Component Services ([dcomcnfg](https://learn.microsoft.com/en-us/windows/win32/com/enabling-com-security-using-dcomcnfg)), find the component, and grant the permission. Then you search for Event ID 10016, land on Microsoft's [KB4022522](https://learn.microsoft.com/en-us/troubleshoot/windows-client/application-management/event-10016-logged-when-accessing-dcom), and read the opposite: these events are logged "by design" when Windows components try one activation path first and fall back to another. Microsoft advises against taking ownership from TrustedInstaller or changing the ACLs.
 
-The same events land in front of people with different questions. Regular and power users who open Event Viewer find a long list of 10016 warnings and wonder whether something on their machine is broken. Sysadmins troubleshooting an unrelated issue have to read past them, and the noise makes it harder to spot the events that belong to the actual problem. Security teams want to know whether a run of 10016 events is a sign of lateral movement or ordinary Windows behaviour, and the message text does not answer that.
+This post is for sysadmins, help desk operators, power users and any Windows user who opens Event Viewer to troubleshoot a problem. They find a pile of 10016 warnings that look alarming but rarely relate to the problem at hand, and reading past them costs time. Security teams sometimes ask whether the events point to lateral movement, which the message text does not answer either.
 
-So what happens in practice? Because nobody wants to spend their afternoon cross-referencing GUIDs in `regedit` and `dcomcnfg`, most teams just suppress Event ID 10016 globally in their SIEM or Event Viewer and move on.
+So what happens in practice? Because nobody wants to spend their afternoon cross-referencing GUIDs in `regedit` and `dcomcnfg`, most teams suppress Event ID 10016 globally in their SIEM or Event Viewer and move on.
 
 ## Why Blanket Suppression is a Bad Idea
 
-Cutting noise is necessary, but muting an entire Event ID without checking what is actually firing means you also hide real problems that share the same ID:
+Cutting noise is necessary, but muting an entire Event ID without checking what fires also hides real problems that share it:
 
-- **Failed DCOM lateral movement ([MITRE T1021.003](https://attack.mitre.org/techniques/T1021/003/)):** If someone tries to abuse remote DCOM objects (`MMC20.Application`, `ShellWindows`, `ShellBrowserWindow`, `Excel.Application`, `WScript.Shell`, `BDEUILauncher`, etc.) and gets denied, Windows logs Event ID 10016 with the remote IP.
-- **Per-user COM hijacking ([MITRE T1546.015](https://attack.mitre.org/techniques/T1546/015/)):** A CLSID registered under `HKU\<SID>_Classes\CLSID` shadowing a machine registration can trigger 10016 when permissions don't line up.
-- **Unquoted server paths:** Legacy COM servers registered under `LocalServer32` with unquoted spaces.
-- **Broken third-party apps and leftover callers:** Sometimes a third-party service is actually failing because its service account lacks Local Activation permissions. Other times, an uninstalled application left behind a scheduled task that keeps calling a dead CLSID.
+- **Denied remote activation:** When a remote caller lacks Remote Launch or Remote Activation permission, Windows logs 10016 with the caller's address. The documented cases are failing management tools, such as a [DPM agent installation](https://learn.microsoft.com/en-us/answers/questions/1350519/mabs-dpm-error-296-cannot-install-agent-on-just-1), and these remote events are easy to miss among the local by-design ones.
+- **Broken third-party apps and leftover callers:** A third-party service may be failing because its service account lacks Local Activation permission, or an uninstalled application may have left a scheduled task calling a dead CLSID.
+
+For security teams, 10016 is not a source for detection or threat hunting. Public rules for DCOM lateral movement correlate inbound RPC traffic with the DCOM server process and its children, as Elastic's [MMC20 rule](https://elastic.github.io/detection-rules-explorer/rules/51ce96fb-9e52-4dad-b0ba-99b54440fc9a) and FalconForce's [Sentinel analytic](https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/FalconFriday/Analytic%20Rules/DCOMLateralMovement.yaml) do. None of them uses 10016, which records only denied requests. The reason to triage 10016 is operational, and the security impact of suppressing the verified cases is low.
 
 Just like tuning a baseline or a SIEM ruleset, you shouldn't ignore everything blindly: you check each case, verify whether it is safe, and suppress only what you can justify.
 
@@ -50,47 +50,34 @@ Install-Module -Name PSDcomTriage -Scope CurrentUser
 Import-Module -Name PSDcomTriage
 ```
 
-The module never changes registry keys or DCOM permissions. When you run `Get-Dcom10016Report`, it reads the 10016 events from the local System log, groups duplicates into cases, and pulls the context from the local machine:
+The module never changes registry keys or DCOM permissions. `Get-Dcom10016Report` reads the 10016 events from the local System log, groups duplicates into cases, and pulls context from the local machine:
 
 - **COM, WinRT, and PackagedCOM lookups:** Checks 64/32-bit CLSID and AppID keys, `PackagedCom` (MSIX/AppX), and `WindowsRuntime\ActivatableClassId` / `Server` keys (which show up with class names like `Windows.SecurityCenter.WscBrokerManager` and `AppID = Unavailable`).
 - **Binary and ownership verification:** Resolves `LocalService` (including `ServiceDll` behind `svchost.exe`), `LocalServer32`, `DllSurrogate`, and `InprocServer32`. It checks if the key is owned by TrustedInstaller and verifies the binary's Authenticode signature.
-- **ACL comparison:** Decodes the binary `LaunchPermission` / `AccessPermission` (or `Ole\Default*Permission`) descriptor into COM rights and checks if the caller is currently allowed. If you already fixed the permission last week, it flags the old events as `AlreadyRemediated` so you don't waste time on them.
+- **ACL comparison:** Decodes the binary `LaunchPermission` / `AccessPermission` (or `Ole\Default*Permission`) descriptor into COM rights and checks if the caller is currently allowed. It flags events as `AlreadyRemediated` when their permission has since been fixed.
 - **User hives and AppContainers:** Checks loaded HKU hives for per-user CLSID overrides and resolves AppContainer SIDs to their display names.
 
 ## Running the Triage
 
-If you want a quick summary of what is generating noise on a host:
+Without any parameters, the report prints one row per case, with the number of events behind that case in the `Count` column:
 
 ```powershell
-Get-Dcom10016Report |
-    Select-Object Severity, RemediationType, Account, DisplayName, Rationale |
-    Group-Object DisplayName |
-    Sort-Object Count -Descending
-
-Count Name                                      Group
------ ----                                      -----
-   14 Windows Management and Instrumentation    {@{Severity=Info; RemediationType=Suppress; Account=DOMAIN\user; ...}}
-    1 ImmersiveShell                            {@{Severity=Info; RemediationType=Suppress; Account=LOCAL SERVICE; ...}}
-    1 PerAppRuntimeBroker                       {@{Severity=Info; RemediationType=Suppress; Account=DOMAIN\user; ...}}
-    1 ShellServiceHost                          {@{Severity=Info; RemediationType=Suppress; Account=LOCAL SERVICE; ...}}
-    1 WaaSProtectedSettingsProvider             {@{Severity=Info; RemediationType=Suppress; Account=NETWORK SERVICE; ...}}
-    1 Windows.SecurityCenter.SecurityAppBroker  {@{Severity=Info; RemediationType=Suppress; Account=SYSTEM; ...}}
-    1 Windows.SecurityCenter.WscBrokerManager   {@{Severity=Info; RemediationType=Suppress; Account=SYSTEM; ...}}
+Get-Dcom10016Report
 ```
 
-And if you only care about the cases that are not safe to suppress:
+To list only the cases that are not safe to suppress, together with the rationale and the remediation for each:
 
 ```powershell
 Get-Dcom10016Report -Days 30 |
     Where-Object RemediationType -ne 'Suppress' |
-    Format-List DisplayName, Classification, Severity, Rationale, Remediation
+    Format-List
 ```
 
-If you are running this on an RDS or multi-user box, add `-CollapseUsers` so ordinary user accounts get merged into a single case per component.
+`Format-List *` shows every property described above, including the registration, signer, ACL and hive checks. On RDS or other multi-user hosts, add `-CollapseUsers` to merge ordinary user accounts into one case per component.
 
 ## Why Not Just Use Microsoft's XML Filter from KB4022522?
 
-In KB4022522, Microsoft gives you a static XML query to paste into Event Viewer:
+KB4022522 offers a static query for Event Viewer:
 
 ```xpath
 (
@@ -100,16 +87,16 @@ In KB4022522, Microsoft gives you a static XML query to paste into Event Viewer:
 )
 ```
 
-There are a few problems with using that snippet as-is:
+The snippet has four problems:
 
-1. **Event Viewer's XPath limit (~32 predicates):** Event Viewer rejects custom view queries beyond roughly 32 boolean predicates, which is a separate ceiling from the [20-expression limit](https://learn.microsoft.com/en-us/windows/win32/wes/consuming-events) Microsoft documents for compound XPath queries outside a structured XML query. Writing `Data[@Name='param4']` and `Data='{GUID}'` uses 6 predicates per rule. Once you add more than 5 components, Event Viewer throws "The specified query is invalid". Writing `Data[@Name='param4']='{GUID}'` binds the name and value in one step and cuts predicate usage in half (3 per case), so the bound form fits about ten cases.
+1. **Event Viewer's XPath limit (~32 predicates):** Event Viewer rejects custom view queries beyond roughly 32 boolean predicates, a separate ceiling from Microsoft's documented [20-expression limit](https://learn.microsoft.com/en-us/windows/win32/wes/consuming-events) for plain XPath queries. Writing `Data[@Name='param4']` and `Data='{GUID}'` uses 6 predicates per rule. Once you add more than 5 components, Event Viewer throws "The specified query is invalid". Writing `Data[@Name='param4']='{GUID}'` binds the name and value in one step and cuts predicate usage in half (3 per case), so the bound form fits about ten cases.
 2. **Loose matching:** `Data[@Name='param4']` and `Data='{GUID}'` only checks that param4 exists and some `<Data>` node equals `{GUID}`.
-3. **Outdated list:** It only covers 4 hardcoded GUIDs and completely misses WinRT classes (`param5='Unavailable'`) and domain/local user SIDs.
+3. **Outdated list:** It only covers 4 hardcoded GUIDs and misses WinRT classes (`param5='Unavailable'`) and domain/local user SIDs.
 4. **Missing param8 checks:** One of the clauses in KB4022522 leaves out `param8` (the caller SID), which suppresses that CLSID for everyone instead of just the expected account.
 
 ## Creating a "Filtered DCOM 10016 Events" Custom View
 
-Instead of writing the XML by hand, you can pipe the verified Suppress cases straight into `New-Dcom10016Filter`:
+Pipe the verified `Suppress` cases into `New-Dcom10016Filter` to build the query:
 
 ```powershell
 Get-Dcom10016Report |
@@ -118,7 +105,7 @@ Get-Dcom10016Report |
     Set-Clipboard
 ```
 
-Then open Event Viewer (`eventvwr.msc`), right-click *Custom Views -> Create Custom View...*, switch to the XML tab, check *Edit query manually*, and paste:
+Then open Event Viewer (`eventvwr.msc`), right-click *Custom Views -> Create Custom View...*, switch to the XML tab, check *Edit query manually*, and paste the query from your clipboard. In the example output below, the user SIDs are redacted, so it will not match anything if copied as-is:
 
 ```xml
 <QueryList>
@@ -155,4 +142,6 @@ Then open Event Viewer (`eventvwr.msc`), right-click *Custom Views -> Create Cus
 
 {% include gallery id="galleryFilter" caption="The custom view's XML tab in Event Viewer, with *Edit query manually* checked and the generated query pasted" %}
 
-Save it as Filtered DCOM 10016 Events. The output of `New-Dcom10016Filter` includes a `Select` block alongside the `Suppress` block, so the view collects every 10016 event and removes only the verified cases, which makes it a blocklist that errs on the side of visibility. If you have a specific detection hypothesis or are troubleshooting one component, an allowlist that selects only those cases gives a cleaner view, at the cost of hiding anything you did not anticipate. With the known OS noise gone, the view shows new or non-Windows 10016 events. The [source code](https://github.com/zbalkan/PSDcomTriage) and the [PowerShell Gallery package](https://www.powershellgallery.com/packages/PSDcomTriage) are both public, so you can review the classification logic before relying on its `Suppress` verdicts on your own hosts.
+Save it as Filtered DCOM 10016 Events. The `Select` block collects every 10016 event and the `Suppress` block hides the cases you verified as noise, so the view displays only the 10016 events that still need attention. That blocklist errs on the side of visibility, because new or non-Windows cases stay in view until you verify them. If you are troubleshooting one component, an allowlist that selects only its cases gives a cleaner view, at the cost of hiding anything you did not anticipate. Each clause matches only the CLSID, APPID and caller SID, so an event with the same values but a different permission type or a remote source is hidden too.
+
+Run `Get-Dcom10016Report` on the next host where 10016 warnings get in the way of troubleshooting, and keep the filter it produces once you have checked its verdicts. The [source code](https://github.com/zbalkan/PSDcomTriage) and the [PowerShell Gallery package](https://www.powershellgallery.com/packages/PSDcomTriage) are both public, so you can review the classification logic before relying on its `Suppress` verdicts.
