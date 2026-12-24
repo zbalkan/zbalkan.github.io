@@ -43,14 +43,14 @@ Just like tuning a baseline or a SIEM ruleset, you shouldn't ignore everything b
 
 ## Automating the Check with PSDcomTriage
 
-I got tired of doing the registry and ACL lookups manually, so I put together a read-only PowerShell module called [PSDcomTriage](https://github.com/zbalkan/PSDcomTriage) and published it to the [PowerShell Gallery](https://www.powershellgallery.com/packages/PSDcomTriage).
+I got tired of doing the registry and ACL lookups manually, so I put together a PowerShell module called [PSDcomTriage](https://github.com/zbalkan/PSDcomTriage) and published it to the [PowerShell Gallery](https://www.powershellgallery.com/packages/PSDcomTriage).
 
 ```powershell
 Install-Module -Name PSDcomTriage -Scope CurrentUser
 Import-Module -Name PSDcomTriage
 ```
 
-The module never changes registry keys or DCOM permissions. `Get-Dcom10016Report` reads the 10016 events from the local System log, groups duplicates into cases, and pulls context from the local machine:
+The report and filter cmdlets never change registry keys or DCOM permissions. `Get-Dcom10016Report` reads the 10016 events from the local System log, groups duplicates into cases, and pulls context from the local machine:
 
 - **COM, WinRT, and PackagedCOM lookups:** Checks 64/32-bit CLSID and AppID keys, `PackagedCom` (MSIX/AppX), and `WindowsRuntime\ActivatableClassId` / `Server` keys (which show up with class names like `Windows.SecurityCenter.WscBrokerManager` and `AppID = Unavailable`).
 - **Binary and ownership verification:** Resolves `LocalService` (including `ServiceDll` behind `svchost.exe`), `LocalServer32`, `DllSurrogate`, and `InprocServer32`. It checks if the key is owned by TrustedInstaller and verifies the binary's Authenticode signature.
@@ -93,6 +93,23 @@ The snippet has four problems:
 2. **Loose matching:** `Data[@Name='param4']` and `Data='{GUID}'` only checks that param4 exists and some `<Data>` node equals `{GUID}`.
 3. **Outdated list:** It only covers 4 hardcoded GUIDs and misses WinRT classes (`param5='Unavailable'`) and domain/local user SIDs.
 4. **Missing param8 checks:** One of the clauses in KB4022522 leaves out `param8` (the caller SID), which suppresses that CLSID for everyone instead of just the expected account.
+
+## Hiding All 10016 Events
+
+If you only want the warnings out of the way, KB4022522 states that these events can be safely ignored because they are by design. The simplest option is then a custom view of the System log without any 10016 event, which you can create with the steps in the next section:
+
+```xml
+<QueryList>
+  <Query Id="0" Path="System">
+    <Select Path="System">*</Select>
+    <Suppress Path="System">
+      *[System[Provider[@Name='Microsoft-Windows-DistributedCOM'] and (EventID=10016)]]
+    </Suppress>
+  </Query>
+</QueryList>
+```
+
+This view also hides the remote denials and broken third-party callers described earlier, so it suits a machine you troubleshoot now and then, whereas the verified filter below suits hosts you maintain.
 
 ## Creating a "Filtered DCOM 10016 Events" Custom View
 
@@ -148,6 +165,19 @@ Then open Event Viewer (`eventvwr.msc`), right-click *Custom Views -> Create Cus
 
 {% include gallery id="galleryFilter" caption="The custom view's XML tab in Event Viewer, with *Edit query manually* checked and the generated query pasted" %}
 
-Save it as Filtered DCOM 10016 Events. The `Select` block collects every 10016 event and the `Suppress` block hides the cases you verified as noise, so the view displays only the 10016 events that still need attention. That blocklist errs on the side of visibility, because new or non-Windows cases stay in view until you verify them. If you are troubleshooting one component, an allowlist that selects only its cases gives a cleaner view, at the cost of hiding anything you did not anticipate. The query also matches the local permission wording and each case's AppContainer SID, so a remote request or another container with the same CLSID, APPID and SID stays in view.
+Save it as Filtered DCOM 10016 Events. The `Select` block collects every 10016 event and the `Suppress` block hides the cases you verified as noise, so the view displays only the 10016 events that still need attention. If you would rather see the whole System log without the verified noise, as in Microsoft's query, replace the contents of the `Select` block with `*`. That blocklist errs on the side of visibility, because new or non-Windows cases stay in view until you verify them. If you are troubleshooting one component, an allowlist that selects only its cases gives a cleaner view, at the cost of hiding anything you did not anticipate. The query also matches the local permission wording and each case's AppContainer SID, so a remote request or another container with the same CLSID, APPID and SID stays in view. Events that Windows failed to render keep their data only as a raw payload under `ProcessingErrorData`. The query has no `EventData` to match there, so those events stay in view, although the report decodes them.
+
+## Repairing a Blocked Third-Party Application
+
+For the second case in the list above, version 1.4 adds a repair path. `New-Dcom10016RepairPlan` re-assesses each case against the registry and the System log, and only `ThirdPartyDenied` cases become eligible, with `MicrosoftProduct` cases allowed through `-IncludeVendorReview`. `WindowsByDesign` cases are always refused, because KB4022522 already names suppression as the right answer for them.
+
+```powershell
+$plans = Get-Dcom10016Report | New-Dcom10016RepairPlan
+$plans | Where-Object Eligible | Repair-Dcom10016Permission -WhatIf
+$results = $plans | Where-Object Eligible | Repair-Dcom10016Permission -Confirm -PassThru
+$results | Where-Object Status -eq 'Applied' | Restore-Dcom10016Permission -Confirm
+```
+
+The repair grants the one denied local right to the one requester on the AppID's own `LaunchPermission` or `AccessPermission` value, leaving machine-wide defaults, restrictions, deny entries and registry ownership untouched. Before writing, it saves the original value as a rollback record under `%ProgramData%\PSDcomTriage\Backups` and refuses to continue if the value changed since planning. An `Applied` status confirms the written and verified descriptor, so run the failing workflow again and check for new 10016 events to confirm that the application itself works.
 
 Run `Get-Dcom10016Report` on the next host where 10016 warnings get in the way of troubleshooting, and keep the filter it produces once you have checked its verdicts. The [source code](https://github.com/zbalkan/PSDcomTriage) and the [PowerShell Gallery package](https://www.powershellgallery.com/packages/PSDcomTriage) are both public, so you can review the classification logic before relying on its `Suppress` verdicts.
