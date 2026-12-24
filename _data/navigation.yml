@@ -4,7 +4,6 @@ main:
     redirect_from: /archive.html
   - title: "Projects"
     url: /projects/
-  - title: "Open Source"
-    url: /foss/
+    redirect_from: /foss/
   - title: "About"
     url: /about/ 
